@@ -1,0 +1,165 @@
+{
+  "status": "complete",
+  "analysis": "supplementary_ou_feature_groups",
+  "subjects": 48,
+  "feature_groups": {
+    "drift_parameters": [
+      "B00",
+      "B01",
+      "B10",
+      "B11"
+    ],
+    "drift_standard_errors": [
+      "sB00",
+      "sB01",
+      "sB10",
+      "sB11"
+    ],
+    "diffusion_covariance_parameters": [
+      "S00",
+      "S01",
+      "S11"
+    ],
+    "diffusion_standard_errors": [
+      "sS00",
+      "sS01",
+      "sS11"
+    ],
+    "all_parameter_estimates": [
+      "B00",
+      "B01",
+      "B10",
+      "B11",
+      "S00",
+      "S01",
+      "S11"
+    ],
+    "all_standard_errors": [
+      "sB00",
+      "sB01",
+      "sB10",
+      "sB11",
+      "sS00",
+      "sS01",
+      "sS11"
+    ],
+    "all_ou_features": [
+      "B00",
+      "B01",
+      "B10",
+      "B11",
+      "sB00",
+      "sB01",
+      "sB10",
+      "sB11",
+      "S00",
+      "S01",
+      "S11",
+      "sS00",
+      "sS01",
+      "sS11"
+    ]
+  },
+  "procedures": [
+    "LR",
+    "SVM",
+    "KNN",
+    "JOINT"
+  ],
+  "grids": {
+    "LR": [
+      {
+        "C": 0.1
+      },
+      {
+        "C": 1
+      },
+      {
+        "C": 10
+      }
+    ],
+    "SVM": [
+      {
+        "C": 0.1,
+        "gamma": "scale"
+      },
+      {
+        "C": 0.1,
+        "gamma": 0.1
+      },
+      {
+        "C": 0.1,
+        "gamma": 1
+      },
+      {
+        "C": 1,
+        "gamma": "scale"
+      },
+      {
+        "C": 1,
+        "gamma": 0.1
+      },
+      {
+        "C": 1,
+        "gamma": 1
+      },
+      {
+        "C": 10,
+        "gamma": "scale"
+      },
+      {
+        "C": 10,
+        "gamma": 0.1
+      },
+      {
+        "C": 10,
+        "gamma": 1
+      }
+    ],
+    "KNN": [
+      {
+        "n_neighbors": 3,
+        "weights": "uniform"
+      },
+      {
+        "n_neighbors": 3,
+        "weights": "distance"
+      },
+      {
+        "n_neighbors": 5,
+        "weights": "uniform"
+      },
+      {
+        "n_neighbors": 5,
+        "weights": "distance"
+      },
+      {
+        "n_neighbors": 7,
+        "weights": "uniform"
+      },
+      {
+        "n_neighbors": 7,
+        "weights": "distance"
+      }
+    ]
+  },
+  "outer_cv": "original stratified 5-fold, seed 71",
+  "inner_cv": "original stratified 4-fold, seed 71",
+  "preprocessing": "original train-only age OLS, 3 IQR winsorization, StandardScaler",
+  "feature_selection": false,
+  "permutations": 0,
+  "selection": "original maximum mean inner AUROC with deterministic tie rule",
+  "metrics": "unweighted mean outer-fold metrics; sample SD for AUROC",
+  "validation": "all original inner and outer splits; all OU folds, predictions, scores and summary match archived main results",
+  "input_sha256": "fedff585e9b05e445d67dba711a026ea36dbd19f2fab24eca046410811ea4c70",
+  "schema_sha256": "7c372a18e66ba687a684bfb8a4777d86ed6988f95aaa848158bb8446d3dc1849",
+  "original_script_sha256": "3f9e7e38435897e00a9ccfb4b6e6952e84605daabe3c9023ebb052a62af6fce4",
+  "script_sha256": "d07f534cdffd4104fb050418853e073a2083de46ed7e3b44cbb324dacb1668e2",
+  "versions": {
+    "python": "3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "sklearn": "1.7.0"
+  },
+  "elapsed_seconds": 6.6075296999988495
+}

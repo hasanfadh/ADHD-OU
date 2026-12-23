@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "analysis": "matched_fixations",
+  "test_subset": false,
+  "subjects": 48,
+  "matched_fixations": 34159,
+  "original_fixations": 34576,
+  "denominator": "original processed gaze observation duration (unchanged)",
+  "pupil_features": "archived subject values verified from raw samples",
+  "fixations": "frozen fixation_selection.csv intervals; C3 and eligibility independently verified; no new NSLR segmentation",
+  "input_sha256": "fedff585e9b05e445d67dba711a026ea36dbd19f2fab24eca046410811ea4c70"
+}

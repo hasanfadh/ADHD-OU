@@ -1,0 +1,21 @@
+{
+  "source_sha256": {
+    "code(1).zip": "f424332db7e8e585220365dd07823529c39896b5b7310e32baa2222ec1b43f49",
+    "newest.zip": "e698eafaff7b959c2c108ba500ec5caa4c3c0951f01ec73b0e77ac4e574d1d33",
+    "pupil_fixation_output.zip": "60ab8994a950d3d90829b86754d2c1deafb6c0d998faa03d825cf126dad6a648",
+    "pupil_fixation_permutation_999.zip": "377e1d8a359797e2395dd21e23e2d67ca101ac9bb9da5100ff7dc8630ea149db",
+    "pupil_nested_cv_output.zip": "9b57368dfe1bab2c697805be1858f99819400ec810f649c96f523f5211e01ce0",
+    "pupil_preprocessing_audit_output.zip": "98d4a3930ff2dd8d7477930e138a143e95880dcc5cfc6e716a626bcdff9631fd",
+    "pupil_fixation_extraction.py": "757b5d5385ae54b28d264f0d826d49628dab1881c1e65116b8939749d7f5218e",
+    "pupil_nested_cv.py": "96ceede62cdecde274da488922e6b9c537ce3550fe2bea06bed52923f0948a2c",
+    "sessions_summary.csv": "43c78f7c8da3ad1b6c47210c6b6ba95945b4283a09ea26630a47445ebe69594f",
+    "ekspor.py": "aa3c615f315773628e96d469e8e9336cac7ed96818db819da6f6ba2c11f3a453"
+  },
+  "archived_run_versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "sklearn": "1.7.0",
+    "python": "3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]"
+  },
+  "notes": "References extracted from source archives. Gaze modules and MAT exporter copied verbatim."
+}

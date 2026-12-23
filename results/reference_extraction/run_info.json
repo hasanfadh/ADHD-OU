@@ -1,0 +1,31 @@
+{
+  "status": "complete",
+  "test_subset": false,
+  "subjects": 48,
+  "fixations": 34576,
+  "eligible_fixations": 34159,
+  "accepted_delay_windows": 22810,
+  "sivp_code": "code.zip",
+  "sivp_code_sha256": "f424332db7e8e585220365dd07823529c39896b5b7310e32baa2222ec1b43f49",
+  "original_features_verified": true,
+  "original_audit_counts_verified": true,
+  "c3_verified_windows": 22810,
+  "fs": 1000,
+  "window_ms": 500,
+  "minimum_fixation_ms": 50,
+  "minimum_sample_fraction": 0.8,
+  "minimum_pair_fraction": 0.8,
+  "eligibility": "ceil(0.8*n) valid pupil samples and ceil(0.8*(n-1)) valid 1-ms pairs per fixation",
+  "cleaning": "C3 full session; finite positive pupil, MAD 16 unscaled, max speed interval 200 ms, gap >75 <2000 ms, pad 50 ms each side",
+  "rate": "Within fixation, consecutive C3-valid samples only; directional mean denominator all valid pairs; absent direction zero",
+  "aggregation": "Feature-wise median over eligible fixations; equal weight per eligible fixation",
+  "not_applied": [
+    "interpolation",
+    "baseline correction",
+    "filtering",
+    "signal normalization",
+    "feature screening",
+    "classification"
+  ],
+  "note": "Original gaze predictors preserved; regenerated gaze audit counts and subject-level features checked; no original per-fixation timestamp export exists, so exact interval identity cannot be independently checked. Pupil eligibility does not change gaze features."
+}

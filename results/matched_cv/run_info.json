@@ -1,0 +1,236 @@
+{
+  "status": "complete",
+  "n_subjects": 48,
+  "labels": {
+    "off": 1,
+    "ctrl": 0
+  },
+  "groups": {
+    "pupil": [
+      "pupil_max_size",
+      "pupil_mean_size",
+      "pupil_median_size",
+      "pupil_max_constriction_rate",
+      "pupil_mean_constriction_rate",
+      "pupil_median_constriction_rate",
+      "pupil_max_dilation_rate",
+      "pupil_mean_dilation_rate",
+      "pupil_median_dilation_rate"
+    ],
+    "traditional": [
+      "FC_rate",
+      "OL_ratio",
+      "Radius_50",
+      "Dist_CM",
+      "FC_rate_10",
+      "FC_rate_25",
+      "FC_rate_50",
+      "OL_ratio_10",
+      "OL_ratio_25",
+      "OL_ratio_50"
+    ],
+    "ou": [
+      "B00",
+      "B01",
+      "B10",
+      "B11",
+      "sB00",
+      "sB01",
+      "sB10",
+      "sB11",
+      "S00",
+      "S01",
+      "S11",
+      "sS00",
+      "sS01",
+      "sS11"
+    ],
+    "pupil_traditional": [
+      "FC_rate",
+      "OL_ratio",
+      "Radius_50",
+      "Dist_CM",
+      "FC_rate_10",
+      "FC_rate_25",
+      "FC_rate_50",
+      "OL_ratio_10",
+      "OL_ratio_25",
+      "OL_ratio_50",
+      "pupil_max_size",
+      "pupil_mean_size",
+      "pupil_median_size",
+      "pupil_max_constriction_rate",
+      "pupil_mean_constriction_rate",
+      "pupil_median_constriction_rate",
+      "pupil_max_dilation_rate",
+      "pupil_mean_dilation_rate",
+      "pupil_median_dilation_rate"
+    ],
+    "pupil_ou": [
+      "B00",
+      "B01",
+      "B10",
+      "B11",
+      "sB00",
+      "sB01",
+      "sB10",
+      "sB11",
+      "S00",
+      "S01",
+      "S11",
+      "sS00",
+      "sS01",
+      "sS11",
+      "pupil_max_size",
+      "pupil_mean_size",
+      "pupil_median_size",
+      "pupil_max_constriction_rate",
+      "pupil_mean_constriction_rate",
+      "pupil_median_constriction_rate",
+      "pupil_max_dilation_rate",
+      "pupil_mean_dilation_rate",
+      "pupil_median_dilation_rate"
+    ],
+    "traditional_ou": [
+      "FC_rate",
+      "OL_ratio",
+      "Radius_50",
+      "Dist_CM",
+      "FC_rate_10",
+      "FC_rate_25",
+      "FC_rate_50",
+      "OL_ratio_10",
+      "OL_ratio_25",
+      "OL_ratio_50",
+      "B00",
+      "B01",
+      "B10",
+      "B11",
+      "sB00",
+      "sB01",
+      "sB10",
+      "sB11",
+      "S00",
+      "S01",
+      "S11",
+      "sS00",
+      "sS01",
+      "sS11"
+    ]
+  },
+  "input_files": {
+    "results\\matched_extraction\\combined_features.csv": "fedff585e9b05e445d67dba711a026ea36dbd19f2fab24eca046410811ea4c70",
+    "reference\\delay_end_aligned_500_features.csv": "9e1202c2f06ea925ef796d7a28b6d66b0c0ddfa899c10a65016fcfc3268888f0",
+    "reference\\feature_schema.csv": "7c372a18e66ba687a684bfb8a4777d86ed6988f95aaa848158bb8446d3dc1849",
+    "reference\\outer_splits.csv": "131f92a1cecbbce5fadeb4583542e9e211d31c682a721045632fa357969ad23e",
+    "reference\\permuted_labels.csv": "d0c7fc99cc700f1b53d7ad4d66befdb0280a091de4678f41aa2d3ab81001c289"
+  },
+  "script_sha256": "3f9e7e38435897e00a9ccfb4b6e6952e84605daabe3c9023ebb052a62af6fce4",
+  "preprocessing": "Training-only OLS age residualization, 3 IQR winsorization, StandardScaler, fit separately at inner and outer levels; no missing features",
+  "screening": "none; frozen feature schema includes names and families only",
+  "feature_selection": "none",
+  "outer_cv": "original fixed stratified 5 folds verified against frozen reference",
+  "inner_cv": "stratified 4-fold reconstructed within outer training per label draw; same splits across groups",
+  "cv_seed": 71,
+  "grids": {
+    "LR": [
+      {
+        "C": 0.1
+      },
+      {
+        "C": 1
+      },
+      {
+        "C": 10
+      }
+    ],
+    "SVM": [
+      {
+        "C": 0.1,
+        "gamma": "scale"
+      },
+      {
+        "C": 0.1,
+        "gamma": 0.1
+      },
+      {
+        "C": 0.1,
+        "gamma": 1
+      },
+      {
+        "C": 1,
+        "gamma": "scale"
+      },
+      {
+        "C": 1,
+        "gamma": 0.1
+      },
+      {
+        "C": 1,
+        "gamma": 1
+      },
+      {
+        "C": 10,
+        "gamma": "scale"
+      },
+      {
+        "C": 10,
+        "gamma": 0.1
+      },
+      {
+        "C": 10,
+        "gamma": 1
+      }
+    ],
+    "KNN": [
+      {
+        "n_neighbors": 3,
+        "weights": "uniform"
+      },
+      {
+        "n_neighbors": 3,
+        "weights": "distance"
+      },
+      {
+        "n_neighbors": 5,
+        "weights": "uniform"
+      },
+      {
+        "n_neighbors": 5,
+        "weights": "distance"
+      },
+      {
+        "n_neighbors": 7,
+        "weights": "uniform"
+      },
+      {
+        "n_neighbors": 7,
+        "weights": "distance"
+      }
+    ]
+  },
+  "lr_max_iter": 5000,
+  "selection": "inner mean AUROC, round 12 decimals and first configuration for ties; JOINT selects across 18 candidates in each outer fold",
+  "primary_statistic": "unweighted mean outer AUROC of JOINT, NOT max outer AUROC across classifiers",
+  "secondary": "separate nested LR/SVM/KNN; mean fold accuracy/sensitivity/specificity/F1 using native predict; sample fold SD ddof=1",
+  "scores": "LR/SVM decision_function; KNN positive-class probability",
+  "permutations": 999,
+  "permutation_seed": 20261214,
+  "permutation": "exact archived within-outer-fold label shuffles verified against original RNG; rebuild inner folds and rerun entire model selection",
+  "p_value": "(1+count(null>=observed-1e-12))/(B+1)",
+  "correction": "Bonferroni across six JOINT tests; per-classifier p-values unadjusted exploratory",
+  "limitations": "Assume within-outer-fold label exchangeability; not age-conditional inference; not incremental-value significance. Cohort reused in prior explorations; no independent validation. Deltas descriptive only.",
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "sklearn": "1.7.0",
+    "python": "3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]"
+  },
+  "jobs": 4,
+  "analysis": "matched_fixations",
+  "extraction_metadata": "results\\matched_extraction\\run_info.json",
+  "matched_fixations": 34159,
+  "original_fixations": 34576,
+  "observation_denominator": "original processed gaze observation duration",
+  "elapsed_seconds": 1084.9982720000007
+}

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+session/
+Pupil_dataset.mat
+rojas_export/
+results/observed_check/
+results/extraction_check/
+results/extracted/
+results/reproduced*/

@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "n_subjects": 48,
+  "cohort_verified": true,
+  "fold_subject_labels_verified": true,
+  "analysis": "Additional exploratory demographic analysis, added after classification results were inspected.",
+  "classification_unchanged": true,
+  "age_residualization_not_conditional_on_test": true,
+  "classification_bonferroni_family": 24,
+  "age_test_scope": "Separate exploratory demographic test; not a classification hypothesis.",
+  "input_sha256": {
+    "data\\sessions_summary.csv": "43c78f7c8da3ad1b6c47210c6b6ba95945b4283a09ea26630a47445ebe69594f",
+    "data\\combined_features.csv": "376887cedc97c074f5cbdc5fd161fcd5c9fc777bf03c8ef67944b269b9ff79a3",
+    "reference\\outer_splits.csv": "131f92a1cecbbce5fadeb4583542e9e211d31c682a721045632fa357969ad23e"
+  }
+}

@@ -1,0 +1,2 @@
+test,contrast,mean_difference,t_statistic,df,p_value,ci95_lower,ci95_upper,alpha,significant
+Welch two-sided t-test,ADHD minus Control,-0.9312169312169303,-2.7580609586481017,45.526241093869245,0.00834211729506263,-1.6110311241625086,-0.25140273827135196,0.05,True

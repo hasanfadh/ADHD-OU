@@ -1,0 +1,3 @@
+panel,feature_set,procedure,observed_mean_auroc,null_mean_auroc,null_p95,exceedances,p_value,adjusted_p_value_24_tests,n_permutations
+(a),pupil_ou,SVM,0.8216666666666667,0.5037851184517851,0.686333333333333,1,0.002,0.048,999
+(b),pupil_ou,KNN,0.8136666666666666,0.5030055055055055,0.6711333333333332,0,0.001,0.024,999
