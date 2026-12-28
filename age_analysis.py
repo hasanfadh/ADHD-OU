@@ -12,6 +12,7 @@ from scipy import stats
 
 def analyze(sessions, cohort, splits, output):
     meta = pd.read_csv(sessions)
+
     # Same eligibility as the final cohort: off-medication or control, valid vertical gaze.
     retained = meta.loc[meta['group'].isin(['off-ADHD', 'Ctrl']) & meta['valid_y'].gt(0),
                         ['subject', 'group', 'session', 'age']].rename(columns={'subject':'sub','group':'grp'})
@@ -22,8 +23,10 @@ def analyze(sessions, cohort, splits, output):
     pd.testing.assert_frame_equal(retained, reference, check_dtype=False)
     if not retained['sub'].is_unique or retained.grp.value_counts().to_dict() != {'off':27,'ctrl':21}:
         raise ValueError('Unexpected retained cohort')
+
     if not np.isfinite(retained.age.to_numpy(float)).all():
         raise ValueError('Missing or non-finite age')
+
     fold = pd.read_csv(splits)[['sub','y']].sort_values('sub').reset_index(drop=True)
     expected = retained[['sub']].assign(y=retained.grp.eq('off').astype(int))
     pd.testing.assert_frame_equal(fold, expected, check_dtype=False)
@@ -31,6 +34,7 @@ def analyze(sessions, cohort, splits, output):
     b = retained.loc[retained.grp.eq('ctrl'),'age'].to_numpy(float)
     summary = pd.DataFrame([dict(group=g,n=len(x),mean_age=x.mean(),sd_age=x.std(ddof=1),min_age=x.min(),max_age=x.max())
                             for g,x in [('ADHD',a),('Control',b),('Total',np.r_[a,b])]])
+
     # Two-sided Welch test, ADHD minus control. No decision about residualization is based on p.
     test = stats.ttest_ind(a,b,equal_var=False,alternative='two-sided')
     va,vb = a.var(ddof=1)/len(a),b.var(ddof=1)/len(b)
@@ -42,8 +46,10 @@ def analyze(sessions, cohort, splits, output):
     output.mkdir(parents=True,exist_ok=True)
     if any(output.iterdir()):
         raise FileExistsError(f'Use a new/empty output directory: {output}')
+
     for name,table in [('age_summary',summary),('age_welch_test',result),('age_distribution',counts)]:
         table.to_csv(output/f'{name}.csv',index=False)
+
     info = {'status':'complete','n_subjects':len(retained),'cohort_verified':True,'fold_subject_labels_verified':True,
             'analysis':'Additional exploratory demographic analysis, added after classification results were inspected.',
             'classification_unchanged':True,'age_residualization_not_conditional_on_test':True,
@@ -51,7 +57,8 @@ def analyze(sessions, cohort, splits, output):
             'input_sha256':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (sessions,cohort,splits)}}
     (output/'age_analysis_info.json').write_text(json.dumps(info,indent=2),encoding='utf-8')
     print('PASS: retained cohort, ages and outer-fold subject labels verified')
-    print(summary.to_string(index=False));print(result.to_string(index=False))
+    print(summary.to_string(index=False))
+    print(result.to_string(index=False))
 
 
 def main():
@@ -60,6 +67,8 @@ def main():
     p.add_argument('--cohort',type=Path,default=Path('data/combined_features.csv'))
     p.add_argument('--outer-splits',type=Path,default=Path('reference/outer_splits.csv'))
     p.add_argument('--output',type=Path,default=Path('results/age_analysis'))
-    a=p.parse_args(); analyze(a.sessions,a.cohort,a.outer_splits,a.output)
+    a=p.parse_args()
+    analyze(a.sessions,a.cohort,a.outer_splits,a.output)
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    main()

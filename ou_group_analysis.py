@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Supplementary descriptive analysis of Table 3.4 OU feature groups.
+"""Supplementary descriptive analysis of Table 3.5 OU feature groups.
 
-Place this file beside nested_cv_matched.py in ADHD_OU_final and run:
+Place this file beside nested_cv.py in ADHD_OU_final and run:
     python ou_group_analysis.py
 
 Uses the original audited matched-fixation inputs, nested CV functions,
@@ -44,8 +44,8 @@ def sha256(path):
 
 
 def import_original(root):
-    path = root / "nested_cv_matched.py"
-    spec = importlib.util.spec_from_file_location("nested_cv_matched", path)
+    path = root / "nested_cv.py"
+    spec = importlib.util.spec_from_file_location("nested_cv", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -67,6 +67,7 @@ def audit_against_main(archive, folds, inner_splits, fold_results, predictions):
         inner_splits, pd.read_csv(archive / "inner_splits.csv"),
         ["outer_fold", "inner_fold", "role", "sub"],
     )
+
     # The all-OU baseline must reproduce the previously reported experiment.
     original_folds = pd.read_csv(archive / "outer_fold_results.csv")
     actual = fold_results.loc[fold_results.group.eq("all_ou_features")].copy()
@@ -91,10 +92,12 @@ def summarize(obs, st, fold_results, predictions, procedures):
                             (predictions.procedure == procedure)]
             if len(f) != 5 or len(p) != 48 or not p["sub"].is_unique:
                 raise ValueError("Unexpected OOF coverage")
+
             for k in range(1, 6):
                 q = p[p.outer_fold == k]
                 np.testing.assert_allclose(roc_auc_score(q.y, q.score),
                                            obs[i, j, k-1], rtol=0, atol=1e-12)
+
             rows.append({
                 "group": group, "procedure": procedure,
                 "n_features": len(st["features"][group]),
@@ -105,6 +108,7 @@ def summarize(obs, st, fold_results, predictions, procedures):
                 "selected_models": ";".join(f.model),
                 **{f"fold_{k+1}": v for k, v in enumerate(obs[i, j])},
             })
+
     return pd.DataFrame(rows)
 
 
@@ -112,7 +116,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--project-root", type=Path,
                     default=Path(__file__).resolve().parent,
-                    help="Folder containing nested_cv_matched.py and the archived inputs")
+                    help="Folder containing nested_cv.py and the archived inputs")
     ap.add_argument("--output", type=Path, default=None,
                     help="New empty output directory (default: results/ou_group_analysis)")
     args = ap.parse_args()
@@ -122,6 +126,7 @@ def main():
         ap.error(f"Output must be a new or empty directory: {out}")
 
     start = time.monotonic()
+
     # The original loader uses a few root-relative audit paths internally.
     os.chdir(root)
     original = import_original(root)
@@ -144,6 +149,7 @@ def main():
     for g, cols in GROUPS.items():
         if set(features[g]) != set(cols) or len(features[g]) != len(cols):
             raise ValueError(f"Missing or duplicate predictors for {g}")
+
     if features["all_ou_features"] != original_ou:
         raise ValueError("All OU group must match original feature order")
 
@@ -185,6 +191,7 @@ def main():
                 "delta_auroc": diff.mean(),
                 **{f"fold_{k+1}_delta": v for k, v in enumerate(diff)},
             })
+
     means = summary.pivot(index="group", columns="procedure", values="auroc")
     means = means.reindex(index=list(GROUPS), columns=original.PROCEDURES)
 
@@ -197,6 +204,7 @@ def main():
         "descriptive_deltas": pd.DataFrame(delta_rows),
     }.items():
         df.to_csv(out / f"{name}.csv", index=False)
+
     means.to_csv(out / "mean_auroc.csv")
     info = {
         "status": "complete", "analysis": "supplementary_ou_feature_groups",
@@ -212,7 +220,7 @@ def main():
                       "predictions, scores and summary match archived main results",
         "input_sha256": sha256(input_path),
         "schema_sha256": sha256(reference / "feature_schema.csv"),
-        "original_script_sha256": sha256(root / "nested_cv_matched.py"),
+        "original_script_sha256": sha256(root / "nested_cv.py"),
         "script_sha256": sha256(Path(__file__).resolve()),
         "versions": {"python": sys.version, "numpy": np.__version__,
                      "pandas": pd.__version__, "sklearn": sklearn.__version__},

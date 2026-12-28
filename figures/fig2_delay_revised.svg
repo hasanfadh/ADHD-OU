@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1063" height="234" viewBox="0 0 1063 234" role="img" aria-labelledby="figure-title">
+  <title id="figure-title">Experimental task timeline and analyzed delay intervals</title>
+  <desc>Ten equally spaced stages of the task. Analyzed delays are green, excluded fixations are gray, and other stimuli are light gray. The time axis is schematic, not to scale.</desc>
+  <style>
+    text { font-family: "Times New Roman", "Liberation Serif", serif; font-weight: normal; fill: #111111; }
+    .delay { fill: #188268; }
+    .fixation { fill: #aeb6bf; }
+    .stimulus { fill: #e1e3e7; }
+    .legend-label { font-size: 15px; }
+    .stage-label { font-size: 14.5px; text-anchor: middle; }
+    .duration { font-size: 13.5px; text-anchor: middle; }
+    .light { fill: #ffffff; }
+    .axis-label { font-size: 13.5px; text-anchor: middle; }
+  </style>
+  <rect width="1063" height="234" fill="#ffffff"/>
+  <g id="legend">
+    <rect x="295" y="31" width="30" height="11" class="delay"/>
+    <text x="336" y="41.5" class="legend-label">Analyzed delay</text>
+    <rect x="459" y="31" width="30" height="11" class="fixation"/>
+    <text x="500" y="41.5" class="legend-label">Excluded fixation</text>
+    <rect x="636.5" y="31" width="30" height="11" class="stimulus"/>
+    <text x="677.5" y="41.5" class="legend-label">Other stimuli</text>
+  </g>
+  <g id="timeline">
+    <g id="initial-fixation">
+      <rect x="12.9" y="68.2" width="101.1" height="98.1" class="fixation"/>
+      <text x="63.45" y="102.5" class="stage-label">Initial<tspan x="63.45" dy="16">fixation</tspan></text>
+      <text x="63.45" y="149" class="duration">500 ms</text>
+    </g>
+    <g id="array-1">
+      <rect x="115.6" y="68.2" width="101.1" height="98.1" class="stimulus"/>
+      <text x="166.15" y="111" class="stage-label">Array 1</text>
+      <text x="166.15" y="149" class="duration">750 ms</text>
+    </g>
+    <g id="delay-1">
+      <rect x="218.3" y="68.2" width="101.1" height="98.1" class="delay"/>
+      <text x="268.85" y="111" class="stage-label light">Delay 1</text>
+      <text x="268.85" y="149" class="duration light">500 ms</text>
+    </g>
+    <g id="array-2">
+      <rect x="321" y="68.2" width="101.1" height="98.1" class="stimulus"/>
+      <text x="371.55" y="111" class="stage-label">Array 2</text>
+      <text x="371.55" y="149" class="duration">750 ms</text>
+    </g>
+    <g id="delay-2">
+      <rect x="423.7" y="68.2" width="101.1" height="98.1" class="delay"/>
+      <text x="474.25" y="111" class="stage-label light">Delay 2</text>
+      <text x="474.25" y="149" class="duration light">500 ms</text>
+    </g>
+    <g id="array-3">
+      <rect x="526.4" y="68.2" width="101.1" height="98.1" class="stimulus"/>
+      <text x="576.95" y="111" class="stage-label">Array 3</text>
+      <text x="576.95" y="149" class="duration">750 ms</text>
+    </g>
+    <g id="delay-3">
+      <rect x="629.1" y="68.2" width="101.1" height="98.1" class="delay"/>
+      <text x="679.65" y="111" class="stage-label light">Delay 3</text>
+      <text x="679.65" y="149" class="duration light">500 ms</text>
+    </g>
+    <g id="distractor">
+      <rect x="731.8" y="68.2" width="101.1" height="98.1" class="stimulus"/>
+      <text x="782.35" y="111" class="stage-label">Distractor</text>
+      <text x="782.35" y="149" class="duration">500 ms</text>
+    </g>
+    <g id="fixation">
+      <rect x="834.5" y="68.2" width="101.1" height="98.1" class="fixation"/>
+      <text x="885.05" y="111" class="stage-label">Fixation</text>
+      <text x="885.05" y="149" class="duration">500 ms</text>
+    </g>
+    <g id="probe">
+      <rect x="937.2" y="68.2" width="101.1" height="98.1" class="stimulus"/>
+      <text x="987.75" y="111" class="stage-label">Probe</text>
+      <text x="987.75" y="149" class="duration">1500 ms</text>
+    </g>
+  </g>
+  <g id="time-axis">
+    <path d="M14 187 H1036.5 M1030 183.5 L1036.5 187 L1030 190.5" fill="none" stroke="#171717" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="525.5" y="207.5" class="axis-label">Time (schematic, not to scale)</text>
+  </g>
+</svg>
