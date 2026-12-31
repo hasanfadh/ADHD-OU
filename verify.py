@@ -4,7 +4,7 @@
 Recomputes every fold metric from the stored per-subject predictions, checks
 that the summary means match the per-fold values, confirms the outer folds
 equal the frozen reference splits, and re-derives the permutation p-values and
-Bonferroni corrections from the run's own null distribution.
+Bonferroni correction from the run's own null distribution.
 """
 import argparse
 import json
@@ -73,16 +73,12 @@ def main():
     counts = (null >= observed[None] - 1e-12).sum(axis=0).ravel()
     np.testing.assert_array_equal(r.exceedances, counts)
     np.testing.assert_allclose(r.p, (1 + counts) / (n + 1), rtol=0, atol=1e-12)
-    joint = r.procedure.eq('JOINT')
-    np.testing.assert_allclose(r.loc[joint, 'p_bonferroni_6_groups'], bonferroni(r.loc[joint, 'p']), rtol=0, atol=1e-12)
-    assert r.loc[~joint, 'p_bonferroni_6_groups'].isna().all()
-    print(f'PASS {n} permutation p-values and six-group Bonferroni correction')
+    print(f'PASS {n} permutation p-values')
 
-    b24 = run / 'permutation_results_bonferroni24.csv'
-    if b24.exists():
-        r24 = pd.read_csv(b24)
-        np.testing.assert_allclose(r24['p_bonferroni_24_tests'], np.minimum(1.0, 24 * r24['p']), rtol=0, atol=1e-12)
-        print('PASS 24-test Bonferroni correction')
+    r24 = pd.read_csv(run / 'permutation_results_bonferroni24.csv')
+    np.testing.assert_allclose(r24['p'], r['p'], rtol=0, atol=1e-12)
+    np.testing.assert_allclose(r24['p_bonferroni_24_tests'], bonferroni(r['p']), rtol=0, atol=1e-12)
+    print('PASS 24-test Bonferroni correction')
 
 
 if __name__ == '__main__':

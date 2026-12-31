@@ -60,67 +60,32 @@ def model(m,p):
     return KNeighborsClassifier(**p,metric='euclidean',n_jobs=1)
 
 def bonferroni(p):
-    p = np.asarray(p, dtype=float)
-    return np.minimum(1.0, len(p) * p)
+    p=np.asarray(p,dtype=float)
+    return np.minimum(1.0,len(p)*p)
 
-
-def adjust_primary(results):
-    results = results.drop(columns=['p_holm_6_groups', 'p_bonferroni_6_groups'], errors='ignore').copy()
-    primary = results.procedure.eq('JOINT')
-    require(results.loc[primary, 'group'].tolist() == list(GROUPS), 'Expected six JOINT tests in group order')
-    require(results.p.between(0, 1).all(), 'Invalid permutation p-values')
-    results['p_bonferroni_6_groups'] = np.nan
-    results.loc[primary, 'p_bonferroni_6_groups'] = bonferroni(results.loc[primary, 'p'])
+def adjust(results):
+    # 6 feature sets x 4 procedures = 24 tests, each p-value is multiplied by 24 (max 1).
+    n_tests=len(GROUPS)*len(PROCEDURES)
+    require(len(results)==n_tests,f'Expected {n_tests} tests, found {len(results)}')
+    require(results.p.between(0,1).all(),'Invalid permutation p-values')
+    results=results.copy()
+    results['p_bonferroni_24_tests']=bonferroni(results.p)
     return results
 
+def save_correction(run,results):
+    adjusted=adjust(results)
+    adjusted.to_csv(run/'permutation_results_bonferroni24.csv',index=False)
+    significant=adjusted[adjusted.p_bonferroni_24_tests<.05]
+    print('BONFERRONI CORRECTION (24 tests)\n'+adjusted[['group','procedure','p','p_bonferroni_24_tests']].to_string(index=False),flush=True)
+    print(f'Significant after correction (p < 0.05): {len(significant)}',flush=True)
 
-def correction_only(source, output):
-    """Recalculate only adjusted p-values from a completed archived run."""
-    import hashlib, shutil
-    source, output = Path(source), Path(output)
-    require(source.is_dir(), 'Correction-only source must be an extracted run directory')
-    require(source.resolve() != output.resolve(), 'Use a different output directory')
-    require(not output.exists() or not list(output.iterdir()), 'Output must be empty')
-    info = json.loads((source/'run_info.json').read_text(encoding='utf-8'))
-    require(info.get('status') == 'complete', 'Source run is not complete')
-    r = pd.read_csv(source/'permutation_results.csv')
-    expected = list(itertools.product(GROUPS, PROCEDURES))
-    require(list(zip(r.group, r.procedure)) == expected, 'Unexpected result order')
-    with np.load(source/'null_nested.npz') as archive:
-        require(archive['groups'].tolist() == list(GROUPS) and archive['procedures'].tolist() == list(PROCEDURES), 'Null archive schema mismatch')
-        null = archive['mean_auroc']
-
-    n = len(null)
-    require(null.shape == (999, len(GROUPS), len(PROCEDURES)) and np.isfinite(null).all() and info.get('permutations') == n, 'Expected complete 999-permutation archive')
-    summary = pd.read_csv(source/'classification_summary.csv')
-    require(list(zip(summary.group, summary.procedure)) == expected, 'Classification summary order mismatch')
-    np.testing.assert_allclose(r.observed, summary.auroc, rtol=0, atol=1e-12)
-    counts = (null >= r.observed.to_numpy().reshape(null.shape[1:])[None] - 1e-12).sum(axis=0).ravel()
-    np.testing.assert_array_equal(r.exceedances, counts)
-    np.testing.assert_allclose(r.p, (1+counts)/(n+1), rtol=0, atol=1e-12)
-    result = adjust_primary(r)
-    output.mkdir(parents=True, exist_ok=True)
-
-    # Preserve every archived run file except the correction table and metadata.
-    for path in source.iterdir():
-        if path.is_file() and path.name not in ('permutation_results.csv', 'run_info.json'):
-            shutil.copy2(path, output/path.name)
-
-    result.to_csv(output/'permutation_results.csv', index=False)
-    info['previous_correction'] = info['correction']
-    info['correction'] = CORRECTION
-    info['correction_only'] = dict(training_rerun=False, permutations_rerun=False,
-        source_directory=str(source), source_run_info_sha256=hashlib.sha256((source/'run_info.json').read_bytes()).hexdigest(),
-        source_permutation_results_sha256=hashlib.sha256((source/'permutation_results.csv').read_bytes()).hexdigest(),
-        correction_script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
-
-    # script_sha256 and elapsed_seconds still describe the original classification run.
-    (output/'run_info.json').write_text(json.dumps(info, indent=2), encoding='utf-8')
-    print('BONFERRONI CORRECTION ONLY (999 archived permutations; no training)\n'+result[result.procedure.eq('JOINT')].to_string(index=False), flush=True)
-    print(f'Output: {output.resolve()}', flush=True)
+def correction_only(run):
+    """Recalculate the adjusted p-values of a completed run, without training."""
+    run=Path(run)
+    save_correction(run,pd.read_csv(run/'permutation_results.csv'))
 
 PROCEDURES=(*MODELS,'JOINT')
-CORRECTION='Bonferroni across six JOINT tests; per-classifier p-values unadjusted exploratory'
+CORRECTION='Bonferroni across 24 tests (6 feature sets x 4 procedures)'
 STATE=None
 LIMIT=None
 
@@ -305,10 +270,10 @@ def main():
     ap.add_argument('--output',default='results/matched_cv')
     ap.add_argument('--permutations',type=int,default=999,help='0 for observed only; 1-999 reuse archived draws')
     ap.add_argument('--jobs',type=int,default=min(4,os.cpu_count() or 1))
-    ap.add_argument('--correction-only', type=Path, metavar='RUN_DIR', help='Reuse completed 999-permutation results; no model training or permutation rerun')
+    ap.add_argument('--correction-only', type=Path, metavar='RUN_DIR', help='Only recalculate the Bonferroni correction of a completed run')
     args=ap.parse_args()
     if args.correction_only is not None:
-        correction_only(args.correction_only, args.output)
+        correction_only(args.correction_only)
         return
 
     require(0<=args.permutations<=999 and args.jobs>=1,'Use 0-999 permutations and positive jobs')
@@ -319,7 +284,7 @@ def main():
     out=Path(args.output)
     out.mkdir(parents=True,exist_ok=True)
     require(not list(out.iterdir()),'Output must be empty; use a new directory')
-    info=dict(status='running',n_subjects=48,labels={'off':1,'ctrl':0},groups=st['features'],input_files={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in ([Path(args.input)] if Path(args.input).is_file() else [Path(args.input)/'combined_features.csv'])+[Path(args.reference)/n for n in ('delay_end_aligned_500_features.csv','feature_schema.csv','outer_splits.csv','permuted_labels.csv')]},script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),preprocessing='Training-only OLS age residualization, 3 IQR winsorization, StandardScaler, fit separately at inner and outer levels; no missing features',screening='none; frozen feature schema includes names and families only',feature_selection='none',outer_cv='original fixed stratified 5 folds verified against frozen reference',inner_cv='stratified 4-fold reconstructed within outer training per label draw; same splits across groups',cv_seed=71,grids=GRID,lr_max_iter=5000,selection='inner mean AUROC, round 12 decimals and first configuration for ties; JOINT selects across 18 candidates in each outer fold',primary_statistic='unweighted mean outer AUROC of JOINT, NOT max outer AUROC across classifiers',secondary='separate nested LR/SVM/KNN; mean fold accuracy/sensitivity/specificity/F1 using native predict; sample fold SD ddof=1',scores='LR/SVM decision_function; KNN positive-class probability',permutations=args.permutations,permutation_seed=20261214,permutation='exact archived within-outer-fold label shuffles verified against original RNG; rebuild inner folds and rerun entire model selection',p_value='(1+count(null>=observed-1e-12))/(B+1)',correction=CORRECTION,limitations='Assume within-outer-fold label exchangeability; not age-conditional inference; not incremental-value significance. Cohort reused in prior explorations; no independent validation. Deltas descriptive only.',versions={'numpy':np.__version__,'pandas':pd.__version__,'sklearn':sklearn.__version__,'python':__import__('sys').version},jobs=args.jobs)
+    info=dict(status='running',n_subjects=48,labels={'off':1,'ctrl':0},groups=st['features'],input_files={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in ([Path(args.input)] if Path(args.input).is_file() else [Path(args.input)/'combined_features.csv'])+[Path(args.reference)/n for n in ('delay_end_aligned_500_features.csv','feature_schema.csv','outer_splits.csv','permuted_labels.csv')]},script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),preprocessing='Training-only OLS age residualization, 3 IQR winsorization, StandardScaler, fit separately at inner and outer levels; no missing features',screening='none; frozen feature schema includes names and families only',feature_selection='none',outer_cv='original fixed stratified 5 folds verified against frozen reference',inner_cv='stratified 4-fold reconstructed within outer training per label draw; same splits across groups',cv_seed=71,grids=GRID,lr_max_iter=5000,selection='inner mean AUROC, round 12 decimals and first configuration for ties; JOINT selects across 18 candidates in each outer fold',primary_statistic='unweighted mean outer AUROC, tested for LR, SVM, KNN, and JOINT',secondary='mean fold accuracy/sensitivity/specificity/F1 using native predict; sample fold SD ddof=1',scores='LR/SVM decision_function; KNN positive-class probability',permutations=args.permutations,permutation_seed=20261214,permutation='exact archived within-outer-fold label shuffles verified against original RNG; rebuild inner folds and rerun entire model selection',p_value='(1+count(null>=observed-1e-12))/(B+1)',correction=CORRECTION,limitations='Assume within-outer-fold label exchangeability; not age-conditional inference; not incremental-value significance. Cohort reused in prior explorations; no independent validation. Deltas descriptive only.',versions={'numpy':np.__version__,'pandas':pd.__version__,'sklearn':sklearn.__version__,'python':__import__('sys').version},jobs=args.jobs)
     info.update(analysis='matched_fixations',extraction_metadata=str(Path(args.input).parent/'run_info.json'),matched_fixations=34159,original_fixations=34576,observation_denominator='original processed gaze observation duration')
     def save_info(): (out/'run_info.json').write_text(json.dumps(info,indent=2),encoding='utf-8')
     save_info()
@@ -362,10 +327,9 @@ def main():
                 exc=int(np.sum(v>=val-1e-12))
                 rows.append(dict(group=group,procedure=proc,observed=val,null_mean=v.mean(),null_p95=np.quantile(v,.95),exceedances=exc,p=(1+exc)/(args.permutations+1)))
 
-        results=adjust_primary(pd.DataFrame(rows))
-        primary=results.procedure.eq('JOINT')
+        results=pd.DataFrame(rows)
         results.to_csv(out/'permutation_results.csv',index=False)
-        print('PRIMARY PERMUTATION RESULTS\n'+results[primary].to_string(index=False),flush=True)
+        save_correction(out,results)
 
     info.update(status='complete',elapsed_seconds=time.monotonic()-start)
     save_info()

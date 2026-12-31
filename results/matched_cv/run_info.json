@@ -218,7 +218,7 @@
   "permutation_seed": 20261214,
   "permutation": "exact archived within-outer-fold label shuffles verified against original RNG; rebuild inner folds and rerun entire model selection",
   "p_value": "(1+count(null>=observed-1e-12))/(B+1)",
-  "correction": "Bonferroni across six JOINT tests; per-classifier p-values unadjusted exploratory",
+  "correction": "Bonferroni across 24 tests (6 feature sets x 4 procedures)",
   "limitations": "Assume within-outer-fold label exchangeability; not age-conditional inference; not incremental-value significance. Cohort reused in prior explorations; no independent validation. Deltas descriptive only.",
   "versions": {
     "numpy": "2.4.6",

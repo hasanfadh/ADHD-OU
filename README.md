@@ -15,11 +15,10 @@ segments, so the three families are compared on the same fixations.
   regenerates the frozen `results/reference_extraction/` inputs.
 - `extract.py`: builds the matched-fixation feature matrix. Writes
   `results/matched_extraction/`.
-- `nested_cv.py`: nested 5x4 CV classification and 999 label permutations.
-  Writes `results/matched_cv/`.
-- `bonferroni_correction.py`: Bonferroni correction across the 24 tests
-  (six feature sets by four procedures). Writes
-  `results/matched_cv/permutation_results_bonferroni24.csv`.
+- `nested_cv.py`: nested 5x4 CV classification, 999 label permutations, and
+  Bonferroni correction across the 24 tests (six feature sets by four
+  procedures). Writes `results/matched_cv/`, with the adjusted p-values in
+  `permutation_results_bonferroni24.csv`.
 - `ou_group_analysis.py`: descriptive comparison across OU feature groups
   (manuscript Table 4.26). Writes `results/ou_group_analysis/`.
 - `age_analysis.py`: retained-subject age analysis and Welch test
@@ -46,8 +45,13 @@ Reproduce classification from the existing matched feature matrix:
 
 ```
 python nested_cv.py
-python bonferroni_correction.py
 python verify.py
+```
+
+Recalculate only the Bonferroni correction of a completed run (no training):
+
+```
+python nested_cv.py --correction-only results/matched_cv
 ```
 
 Regenerate the matched feature matrix from raw CSVs (optional, needs the raw
